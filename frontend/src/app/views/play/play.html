@@ -1,0 +1,129 @@
+<div class="play-shell">
+  <div class="page-head">
+    <h1>Play</h1>
+    <div>
+      <a class="btn btn-ghost" routerLink="/">Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Session setup -->
+  <div class="card" *ngIf="!state()">
+    <h2>Start a session</h2>
+    <div class="grid grid-2">
+      <div class="field">
+        <label>Campaign</label>
+        <select [(ngModel)]="newCampaignId">
+          <option value="">— select —</option>
+          <option *ngFor="let c of campaigns()" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Adventure</label>
+        <select [(ngModel)]="newAdventureId">
+          <option value="">— select —</option>
+          <option *ngFor="let a of adventures()" [value]="a.id">{{ a.title }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Party</label>
+        <select [(ngModel)]="newPartyId">
+          <option value="">— campaign default —</option>
+          <option *ngFor="let p of parties()" [value]="p.id">{{ p.name }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Active character</label>
+        <select [(ngModel)]="newCharacterId">
+          <option value="">— first party member —</option>
+          <option *ngFor="let c of characters()" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="error" *ngIf="error()">{{ error() }}</div>
+    <button class="btn" (click)="createSession()" [disabled]="loading() || !newCampaignId">{{ loading() ? 'Starting…' : 'Begin session' }}</button>
+  </div>
+
+  <!-- Live game -->
+  <ng-container *ngIf="state()">
+    <div class="grid grid-3" style="align-items:start;">
+      <!-- Transcript -->
+      <div class="card" style="grid-column: span 2;">
+        <div class="page-head" style="margin-bottom:0.5rem;">
+          <h2 style="margin:0;">Dungeon Master</h2>
+          <div class="muted">{{ state().mode }} · node <strong class="gold">{{ state().current_node_id }}</strong></div>
+        </div>
+
+        <div class="transcript">
+          <div class="event" *ngFor="let e of state().events" [ngClass]="'evt-' + e.type">
+            <div class="evt-meta"><span class="evt-type">{{ e.type }}</span><span class="evt-speaker">{{ e.speaker }}</span></div>
+            <div class="evt-text">{{ e.text }}</div>
+          </div>
+          <div class="muted" *ngIf="!state().events.length">No events yet. The Dungeon Master is waiting…</div>
+        </div>
+
+        <!-- Dice tray / pending roll -->
+        <div class="card dice-tray" *ngIf="state().pending_roll">
+          <h3>Dice tray</h3>
+          <div class="muted">{{ state().pending_roll.reason }}</div>
+          <div class="muted" *ngIf="state().pending_roll.dc">DC {{ state().pending_roll.dc }}</div>
+          <div class="muted" *ngIf="state().pending_roll.skill">Skill: {{ state().pending_roll.skill }}</div>
+          <div class="muted" *ngIf="state().pending_roll.ability">Ability: {{ state().pending_roll.ability }}</div>
+          <button class="btn" (click)="resolvePending()" [disabled]="busy()">Roll the dice</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <h3>Actions</h3>
+          <div class="action-row" *ngFor="let a of state().actions">
+            <button class="btn" *ngIf="a.available" (click)="act(a.id)" [disabled]="busy()">{{ a.label }}</button>
+            <button class="btn btn-ghost" *ngIf="!a.available" disabled>{{ a.label }}</button>
+            <div class="muted" *ngIf="!a.available">{{ a.reason }}</div>
+          </div>
+          <div class="muted" *ngIf="!state().actions.length">No actions available right now.</div>
+          <div class="muted" *ngIf="state().mode === 'combat' && selectedTargetId()">Target: {{ state().encounter.combatants.find(c => c.id === selectedTargetId())?.name }} — click it again to deselect</div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="card">
+          <h3>Character</h3>
+          <div class="char-name">{{ state().active_character?.name }}</div>
+          <div class="muted">{{ state().active_character?.race | titlecase }} {{ state().active_character?.klass | titlecase }} · Lv {{ state().active_character?.level }}</div>
+          <div class="grid grid-2" style="margin-top:0.5rem;">
+            <div><div class="muted">AC</div><div class="gold" style="font-size:1.3rem;">{{ state().active_character?.ac }}</div></div>
+            <div><div class="muted">HP</div><div class="gold" style="font-size:1.3rem;">{{ state().active_character?.hp }} / {{ state().active_character?.max_hp }}</div></div>
+          </div>
+          <div class="muted" style="margin-top:0.5rem;">Proficiency +{{ state().active_character?.proficiency_bonus }}</div>
+          <div class="muted">Spell save DC {{ state().active_character?.spell_save_dc || '—' }}</div>
+          <div class="muted">Speed {{ state().active_character?.speed || '—' }}</div>
+        </div>
+
+        <!-- Encounter -->
+        <div class="card" *ngIf="state().encounter">
+          <h3>Encounter</h3>
+          <div class="muted">Round {{ state().encounter.round }} · turn {{ state().encounter.turn_index + 1 }}</div>
+          <div class="muted gold">Active: {{ state().encounter.active_combatant_name }}</div>
+          <div class="combatant" *ngFor="let c of state().encounter.combatants"
+               [class.active]="c.id === state().encounter.active_combatant_id"
+               [class.target]="c.id === selectedTargetId()"
+               [style.cursor]="c.type === 'npc' && state().mode === 'combat' ? 'pointer' : 'default'"
+               (click)="c.type === 'npc' ? selectTarget(c.id) : null">
+            <div class="combatant-head"><span>{{ c.name }}</span><span class="muted">{{ c.type }}</span></div>
+            <div class="muted">HP {{ c.hp }} / {{ c.max_hp }} · AC {{ c.ac }} · Init {{ c.initiative }}</div>
+            <div class="muted" *ngIf="c.conditions?.length">{{ c.conditions.join(', ') }}</div>
+          </div>
+        </div>
+
+        <div class="card" *ngIf="state().objectives?.length">
+          <h3>Objectives</h3>
+          <div class="objective" *ngFor="let o of state().objectives">
+            <span class="obj-state">{{ o.state === 'completed' ? '✓' : '○' }}</span> {{ o.text }}
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" (click)="loadState()">Refresh</button>
+      </div>
+    </div>
+  </ng-container>
+</div>

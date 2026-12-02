@@ -1,0 +1,32 @@
+<div class="page-head">
+  <h1>Characters</h1>
+  <a class="btn" routerLink="/characters/new">+ New character</a>
+</div>
+
+<div class="error" *ngIf="error()">{{ error() }}</div>
+<div class="muted" *ngIf="loading()">Loading…</div>
+
+<div class="card empty" *ngIf="!loading() && characters().length === 0">
+  No characters yet. <a routerLink="/characters/new">Create your first character</a>.
+</div>
+
+<div class="grid grid-2" *ngIf="characters().length > 0">
+  <div class="card" *ngFor="let c of characters()">
+    <div class="char-head">
+      <div>
+        <h2>{{ c.name }}</h2>
+        <div class="muted">{{ c.race | titlecase }} {{ c.klass | titlecase }} · Level {{ c.level }}</div>
+      </div>
+      <span class="tag">{{ c.ruleset_id }}</span>
+    </div>
+    <div class="grid grid-3" style="margin-top:0.75rem;">
+      <div><div class="muted">AC</div><div class="gold" style="font-size:1.4rem;">{{ c.ac }}</div></div>
+      <div><div class="muted">HP</div><div class="gold" style="font-size:1.4rem;">{{ c.max_hp }}</div></div>
+      <div><div class="muted">Prof</div><div class="gold" style="font-size:1.4rem;">+{{ c.proficiency_bonus }}</div></div>
+    </div>
+    <div class="scores" style="margin-top:0.75rem;">
+      <span class="tag" *ngFor="let key of ['str','dex','con','int','wis','cha']">{{ key | uppercase }} {{ mod(c.scores[key]) }}</span>
+    </div>
+    <div class="muted" style="margin-top:0.75rem;">{{ c.languages?.length ? c.languages.join(', ') : 'No languages listed' }}</div>
+  </div>
+</div>

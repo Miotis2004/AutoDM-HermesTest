@@ -1,0 +1,28 @@
+<h1>Parties</h1>
+
+<div class="card">
+  <h2>Create a party</h2>
+  <div class="grid grid-2">
+    <div class="field"><label>Name</label><input type="text" [(ngModel)]="newName" placeholder="Stonebridge Adventurers" /></div>
+    <div class="field"><label>Description</label><input type="text" [(ngModel)]="newDescription" placeholder="A group of heroes" /></div>
+  </div>
+  <div class="field">
+    <label>Members</label>
+    <div class="tag" *ngFor="let c of characters()" style="cursor:pointer" (click)="toggleMember(c.id)">{{ c.name }} {{ newMembers().includes(c.id) ? '✓' : '' }}</div>
+    <div class="muted" *ngIf="characters().length === 0">No characters yet — <a routerLink="/characters/new">create one</a>.</div>
+  </div>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <button class="btn" (click)="create()" [disabled]="!newName.trim()">Create party</button>
+</div>
+
+<div class="card empty" *ngIf="!loading() && parties().length === 0">No parties yet.</div>
+
+<div class="card" *ngFor="let p of parties()">
+  <div class="char-head">
+    <div><h2>{{ p.name }}</h2><div class="muted">{{ p.description }}</div></div>
+    <span class="tag">{{ p.members.length }} member(s)</span>
+  </div>
+  <div class="muted" style="margin-top:0.5rem;">
+    <span class="tag" *ngFor="let m of p.members">{{ m.character_id }}</span>
+  </div>
+</div>

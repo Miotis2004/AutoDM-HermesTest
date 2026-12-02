@@ -1,0 +1,67 @@
+<div class="page-head">
+  <h1>Character creation</h1>
+  <a class="btn btn-ghost" routerLink="/characters">Cancel</a>
+</div>
+
+<div class="card">
+  <div class="field">
+    <label>Name</label>
+    <input type="text" [(ngModel)]="name" placeholder="e.g. Rowan Blackwood" />
+  </div>
+
+  <div class="grid grid-2">
+    <div class="field">
+      <label>Race</label>
+      <select [(ngModel)]="race">
+        <option *ngFor="let r of races" [value]="r">{{ r | titlecase }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Class</label>
+      <select [(ngModel)]="klass">
+        <option *ngFor="let c of classes" [value]="c">{{ c | titlecase }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Level</label>
+      <input type="number" [(ngModel)]="level" min="1" max="20" />
+    </div>
+    <div class="field">
+      <label>Scoring method</label>
+      <select [(ngModel)]="scoring_method">
+        <option value="standard_array">Standard array</option>
+        <option value="point_buy">Point buy (27 pts)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field" *ngIf="scoring_method === 'standard_array'">
+    <label>Standard array (15,14,13,12,10,8)</label>
+    <button class="btn btn-ghost" type="button" (click)="useStandardArray()">Assign standard array</button>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="field" *ngFor="let key of ['str','dex','con','int','wis','cha']">
+      <label>{{ key | uppercase }}</label>
+      <input type="number" [(ngModel)]="scores[key]" min="3" max="20" />
+    </div>
+  </div>
+
+  <div class="field" *ngIf="scoring_method === 'point_buy'">
+    <div class="muted">Point-buy cost: <strong class="gold">{{ totalCost() }}</strong> / 27</div>
+  </div>
+
+  <div class="field">
+    <label>Proficiencies (optional)</label>
+    <div class="tag" style="cursor:pointer" (click)="toggleProficiency('athletics')">Athletics {{ proficiencies.includes('athletics') ? '✓' : '' }}</div>
+    <div class="tag" style="cursor:pointer" (click)="toggleProficiency('intimidation')">Intimidation {{ proficiencies.includes('intimidation') ? '✓' : '' }}</div>
+    <div class="tag" style="cursor:pointer" (click)="toggleProficiency('perception')">Perception {{ proficiencies.includes('perception') ? '✓' : '' }}</div>
+  </div>
+
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+
+  <div class="page-head" style="margin-top:1rem;">
+    <a class="btn btn-ghost" routerLink="/characters">Cancel</a>
+    <button class="btn" (click)="save()" [disabled]="saving() || !name.trim()">{{ saving() ? 'Creating…' : 'Create character' }}</button>
+  </div>
+</div>

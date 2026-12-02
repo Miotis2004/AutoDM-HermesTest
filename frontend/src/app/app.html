@@ -1,0 +1,17 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/">AutoDM</a>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Dashboard</a>
+      <a routerLink="/characters" routerLinkActive="active">Characters</a>
+      <a routerLink="/parties" routerLinkActive="active">Parties</a>
+      <a routerLink="/compendium" routerLinkActive="active">Compendium</a>
+      <a routerLink="/campaigns" routerLinkActive="active">Campaigns</a>
+      <a routerLink="/play" routerLinkActive="active">Play</a>
+      <a routerLink="/settings" routerLinkActive="active">Settings</a>
+    </nav>
+  </header>
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

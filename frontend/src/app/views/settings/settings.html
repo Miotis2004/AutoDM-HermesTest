@@ -1,0 +1,18 @@
+<h1>Settings</h1>
+
+<div class="card">
+  <h2>System</h2>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <div class="muted" *ngIf="!settings()">Loading…</div>
+  <div *ngIf="settings()">
+    <div class="muted">AutoDM local-first DM engine.</div>
+    <div class="muted">Ruleset: srd-5.1</div>
+    <div class="muted">Storage: SQLite (local)</div>
+    <div class="muted" style="margin-top:1rem;">Settings stored: {{ settings().settings | json }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Backups</h2>
+  <div class="muted">Create, list, or restore database backups via the API (/api/v1/backups).</div>
+</div>

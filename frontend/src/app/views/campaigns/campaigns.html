@@ -1,0 +1,39 @@
+<h1>Campaigns</h1>
+
+<div class="card">
+  <h2>Create a campaign</h2>
+  <div class="grid grid-2">
+    <div class="field"><label>Name</label><input type="text" [(ngModel)]="newName" placeholder="The Echoes of Stonebridge" /></div>
+    <div class="field"><label>Description</label><input type="text" [(ngModel)]="newDescription" placeholder="A demo campaign" /></div>
+    <div class="field">
+      <label>Party</label>
+      <select [(ngModel)]="newPartyId">
+        <option value="">— none —</option>
+        <option *ngFor="let p of parties()" [value]="p.id">{{ p.name }}</option>
+      </select>
+    </div>
+  </div>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <button class="btn" (click)="create()" [disabled]="!newName.trim()">Create campaign</button>
+</div>
+
+<div class="card empty" *ngIf="!loading() && campaigns().length === 0">No campaigns yet.</div>
+
+<div class="card" *ngFor="let c of campaigns()">
+  <div class="char-head">
+    <div><h2>{{ c.name }}</h2><div class="muted">{{ c.description }}</div></div>
+    <span class="tag">{{ c.status }}</span>
+  </div>
+  <div class="muted" style="margin-top:0.5rem;">Party: {{ c.party_id || 'none' }}</div>
+  <div class="field" style="margin-top:0.75rem;">
+    <label>Add an adventure</label>
+    <div style="display:flex;gap:0.5rem;">
+      <select #advSel>
+        <option value="">— select adventure —</option>
+        <option *ngFor="let a of adventures()" [value]="a.id">{{ a.title }}</option>
+      </select>
+      <button class="btn btn-ghost" (click)="addAdventure(c.id, advSel.value)">Add</button>
+    </div>
+  </div>
+  <a class="btn" [routerLink]="['/play']">Play</a>
+</div>

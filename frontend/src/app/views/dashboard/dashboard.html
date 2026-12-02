@@ -1,0 +1,35 @@
+<h1>AutoDM Dashboard</h1>
+
+<div class="grid grid-3">
+  <div class="card">
+    <h2>System status</h2>
+    <div class="muted">API: {{ health() ? 'online' : 'checking…' }}</div>
+    <div class="muted">Version: {{ health()?.version || '—' }}</div>
+    <div class="muted">Ruleset: {{ health()?.ruleset_id || '—' }}</div>
+    <div class="muted">Database: {{ health()?.database || '—' }}</div>
+    <div class="error" *ngIf="error()">{{ error() }}</div>
+  </div>
+
+  <div class="card">
+    <h2>Campaigns</h2>
+    <div class="gold" style="font-size:2.5rem;">{{ counts().campaigns }}</div>
+    <a class="btn btn-ghost" routerLink="/campaigns">Manage campaigns</a>
+  </div>
+
+  <div class="card">
+    <h2>Play</h2>
+    <div class="muted">{{ counts().sessions }} active session(s)</div>
+    <a class="btn" routerLink="/play">Enter the tavern</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  <div class="card"><h3>Characters</h3><div class="gold" style="font-size:2rem;">{{ counts().characters }}</div><a class="btn btn-ghost" routerLink="/characters">Characters</a></div>
+  <div class="card"><h3>Parties</h3><div class="gold" style="font-size:2rem;">{{ counts().parties }}</div><a class="btn btn-ghost" routerLink="/parties">Parties</a></div>
+  <div class="card"><h3>Adventures</h3><div class="gold" style="font-size:2rem;">{{ counts().adventures }}</div><a class="btn btn-ghost" routerLink="/campaigns">Campaigns</a></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card"><h3>Compendium</h3><div class="muted">{{ counts().content }} records</div><a class="btn btn-ghost" routerLink="/compendium">Browse compendium</a></div>
+  <div class="card"><h3>Quick start</h3><div class="muted">Create a character, form a party, start a campaign, then play.</div><a class="btn btn-success" routerLink="/characters/new">Create character</a></div>
+</div>

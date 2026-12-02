@@ -1,0 +1,38 @@
+<h1>Compendium</h1>
+
+<div class="card">
+  <div class="grid grid-2">
+    <div class="field">
+      <label>Filter by kind</label>
+      <select [(ngModel)]="kind" (change)="apply()">
+        <option *ngFor="let k of kinds" [value]="k">{{ k ? (k | titlecase) : 'All kinds' }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Search</label>
+      <div style="display:flex;gap:0.5rem;">
+        <input type="text" [(ngModel)]="search" placeholder="name or description…" (keyup.enter)="apply()" />
+        <button class="btn" (click)="apply()">Search</button>
+      </div>
+    </div>
+  </div>
+  <div class="muted">{{ total() }} record(s)</div>
+</div>
+
+<div class="error" *ngIf="error()">{{ error() }}</div>
+
+<div class="grid grid-2">
+  <div class="card" *ngFor="let r of items()">
+    <div class="char-head">
+      <div>
+        <h2 style="margin:0;">{{ r.name }}</h2>
+        <div class="muted">{{ r.kind | titlecase }} · {{ r.ruleset_id }} · {{ r.source }}</div>
+      </div>
+      <span class="tag">{{ r.license }}</span>
+    </div>
+    <div class="muted" style="margin-top:0.5rem;">{{ r.description }}</div>
+    <div style="margin-top:0.5rem;"><span class="tag" *ngFor="let t of r.tags">{{ t }}</span></div>
+  </div>
+</div>
+
+<div class="card empty" *ngIf="items().length === 0">No records match.</div>

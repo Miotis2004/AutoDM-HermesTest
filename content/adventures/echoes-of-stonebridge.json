@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "id": "echoes-of-stonebridge",
+  "title": "The Echoes of Stonebridge",
+  "ruleset_id": "srd-5.1",
+  "start_node_id": "start",
+  "initial_flags": { "clue_found": false, "cleared": false },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "location",
+      "narration": "The mist parts to reveal the worn, cobbled streets of Stonebridge. The bell tower is silent, and the tavern door stands ajar. The party looks at one another.",
+      "objectives": [{ "key": "enter_town", "text": "Enter the tavern" }],
+      "actions": [
+        { "id": "enter", "kind": "transition", "label": "Enter the tavern", "target_node_id": "tavern", "transition_text": "The party steps into the tavern." },
+        { "id": "survey", "kind": "inspect", "label": "Survey the streets", "transition_text": "The party surveys the street, noting a strange light from the tavern window.", "effects": [{ "type": "set_flag", "flag": "surveyed", "value": true }] }
+      ]
+    },
+    {
+      "id": "tavern",
+      "type": "location",
+      "narration": "Inside, the tavern is quiet. A hooded figure sits at the back, and a strange smell hangs in the air. The figure turns toward the party.",
+      "actions": [
+        { "id": "talk", "kind": "check", "label": "Talk to the hooded figure", "visibility": "public", "check": { "skill": "persuasion", "ability": "cha", "dc": 12 }, "outcomes": { "success": { "target_node_id": "tavern_success", "effects": [{ "type": "set_flag", "flag": "clue_found", "value": true }, { "type": "grant_xp", "amount": 100 }] }, "failure": { "target_node_id": "tavern_failure", "effects": [{ "type": "set_flag", "flag": "clue_found", "value": false }] } } },
+        { "id": "sneak", "kind": "transition", "label": "Sneak past the figure", "target_node_id": "tavern_sneak", "transition_text": "The party slips past the figure, unseen." }
+      ]
+    },
+    {
+      "id": "tavern_success",
+      "type": "location",
+      "narration": "The hooded figure nods, offering a small brass key and a whispered warning. The party leaves with the clue.",
+      "actions": [
+        { "id": "leave", "kind": "transition", "label": "Leave the tavern", "target_node_id": "ending", "transition_text": "The party leaves the tavern with the clue." }
+      ]
+    },
+    {
+      "id": "tavern_failure",
+      "type": "location",
+      "narration": "The hooded figure reacts with suspicion. Alarm bells ring as the figure draws a weapon.",
+      "actions": [
+        { "id": "fight", "kind": "combat_start", "label": "Fight the hooded figure", "encounter": { "enemies": [{ "name": "Hooded Figure", "hp": 12, "ac": 13, "str": 14, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 12, "speed": 30, "size": "medium", "type": "humanoid", "attacks": [{ "name": "Shortsword", "damage": "5 (1d6+3)", "type": "piercing" }], "xp": 100 }], "allies_included": true } }
+      ]
+    },
+    {
+      "id": "tavern_sneak",
+      "type": "location",
+      "narration": "The party slips past the figure unseen. The strange smell grows stronger in the cellar below.",
+      "actions": [
+        { "id": "go_down", "kind": "transition", "label": "Descend to the cellar", "target_node_id": "cellar", "transition_text": "The party descends into the cellar." }
+      ]
+    },
+    {
+      "id": "cellar",
+      "type": "location",
+      "narration": "A narrow passage opens into a stone cellar. A faint light flickers behind a heavy door.",
+      "actions": [
+        { "id": "investigate", "kind": "check", "label": "Investigate the passage", "check": { "skill": "perception", "ability": "wis", "dc": 12 }, "outcomes": { "success": { "target_node_id": "ending", "effects": [{ "type": "set_flag", "flag": "clue_found", "value": true }, { "type": "grant_xp", "amount": 150 }] }, "failure": { "target_node_id": "ending_fail", "effects": [{ "type": "set_flag", "flag": "clue_found", "value": false }] } } }
+      ]
+    },
+    {
+      "id": "ending",
+      "type": "ending",
+      "narration": "The party has uncovered the secret of Stonebridge. The Echoes fade into memory, leaving only a sense of purpose.",
+      "actions": []
+    },
+    {
+      "id": "ending_fail",
+      "type": "ending",
+      "narration": "The party leaves the cellar empty-handed, unsure of what happened to the hooded figure. The mist rises once more.",
+      "actions": []
+    }
+  ]
+}
